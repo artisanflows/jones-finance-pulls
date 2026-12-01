@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Jones finance data pulls - QuickBooks sign-in</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; color: #1d1d1f; line-height: 1.5; }
+  h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  #line { display: none; background: #f4f4f6; border: 1px solid #d2d2d7; border-radius: 6px; padding: 0.9rem; word-break: break-all; white-space: pre-wrap; font-family: Menlo, Consolas, monospace; font-size: 0.85rem; }
+  button { display: none; margin-top: 0.75rem; font-size: 1rem; padding: 0.5rem 1.1rem; border-radius: 6px; border: 1px solid #0073ff; background: #0073ff; color: #fff; cursor: pointer; }
+  .small { color: #555; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>QuickBooks sign-in</h1>
+<p id="msg">This page is used once, after signing in to QuickBooks for the Jones finance data pulls. There is nothing to do here.</p>
+<pre id="line"></pre>
+<button id="copy" type="button">Copy</button>
+<p id="next" class="small" style="display:none">Paste it into Terminal on the Jones Mac mini, where it asks for the line from the sign-in page, and press Return. It works once, for a few minutes, and is of no use without the app's keys, which never leave the mini.</p>
+<p class="small">This page sends nothing anywhere and loads nothing from other sites: it only shows what Intuit put in the address bar, then removes it from the address bar.</p>
+<p class="small">Contact: Simon Walenski, CFO, simon@getjones.com. <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></p>
+<script>
+(function () {
+  var p = new URLSearchParams(window.location.search);
+  var msg = document.getElementById("msg"), out = document.getElementById("line");
+  var copy = document.getElementById("copy"), next = document.getElementById("next");
+  var line = "";
+  if (p.get("error")) {
+    msg.textContent = "Intuit did not connect (" + p.get("error") + "). Nothing was saved. Start again from Terminal on the mini if you want to.";
+  } else if (p.get("code") && p.get("state") && p.get("realmId")) {
+    line = "code=" + encodeURIComponent(p.get("code")) + "&state=" + encodeURIComponent(p.get("state")) +
+           "&realmId=" + encodeURIComponent(p.get("realmId"));
+    msg.textContent = "Intuit has approved the connection. One step left: copy this line.";
+    out.textContent = line;
+    out.style.display = "block";
+    copy.style.display = "inline-block";
+    next.style.display = "block";
+  }
+  if (window.location.search && window.history && window.history.replaceState) {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+  copy.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(line).then(function () { copy.textContent = "Copied"; });
+    } else {
+      var r = document.createRange(); r.selectNodeContents(out);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      copy.textContent = "Selected - press Cmd+C";
+    }
+  });
+})();
+</script>
+</body>
+</html>
